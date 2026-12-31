@@ -25,9 +25,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Flutter
+      - name: Setup Flutter 3.38.8 (Dart 3.10.7)
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.38.8'
           channel: stable
           cache: true
 
@@ -47,8 +48,10 @@ jobs:
         run: |
           mkdir -p out
           SRC=build/app/outputs/flutter-apk/app-release.apk
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          echo "app version: $VERSION"
           if [ -f "$SRC" ]; then
-            cp "$SRC" "out/HaiLiMaoFiles-2.0.3-release.apk"
+            cp "$SRC" "out/HaiLiMaoFiles-${VERSION}-release.apk"
             ls -lh out
           else
             echo "APK not found"; exit 1
@@ -60,13 +63,3 @@ jobs:
           name: HaiLiMaoFiles-apk
           path: out/*.apk
           retention-days: 30
-
-      - name: Upload build logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-failure-logs
-          path: |
-            build/app/outputs/flutter-apk/
-            android/.gradle/
-          retention-days: 7
