@@ -8,7 +8,7 @@ on:
       - '.github/workflows/**'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -35,7 +35,6 @@ jobs:
       - name: Show toolchain versions
         run: |
           flutter --version
-          dart --version
           java -version
 
       - name: Resolve dependencies
@@ -49,17 +48,21 @@ jobs:
           mkdir -p out
           SRC=build/app/outputs/flutter-apk/app-release.apk
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
-          echo "app version: $VERSION"
-          if [ -f "$SRC" ]; then
-            cp "$SRC" "out/HaiLiMaoFiles-${VERSION}-release.apk"
-            ls -lh out
-          else
-            echo "APK not found"; exit 1
-          fi
+          cp "$SRC" "out/HaiLiMaoFiles-${VERSION}-release.apk"
+          ls -lh out
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: HaiLiMaoFiles-apk
-          path: out/*.apk
-          retention-days: 30
+          tag_name: v2.0.3-ci.${{ github.run_number }}
+          name: 海狸猫文件 HaiLiMaoFiles v2.0.3 (CI build)
+          body: |
+            海狸猫文件 HaiLiMaoFiles v2.0.3 由 GitHub Actions 自动构建。
+
+            - 包名：com.hailimaofiles
+            - minSdk 24 (Android 7.0+)，arm/arm64/x64
+            - Flutter 3.38.8 / Dart 3.10.7
+            - 未提供正式签名，使用 debug 签名，可直接安装
+            - 源码：https://github.com/DianDanHuaJuan/HaiLiMaoFiles
+          files: out/*.apk
+          token: ${{ secrets.GITHUB_TOKEN }}
